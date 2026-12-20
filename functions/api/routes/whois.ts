@@ -51,7 +51,7 @@ const RDAP_AGGREGATORS = [
 ]
 const RDAP_HEADERS = {
   Accept: 'application/rdap+json, application/json;q=0.9',
-  'User-Agent': 'it-toolbox/1.6 (+https://ittool.wort.uk)',
+  'User-Agent': 'devbox/1.0 (+https://github.com/oXnMe/devbox)',
 }
 
 interface RdapEntity {

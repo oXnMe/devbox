@@ -398,7 +398,7 @@ async function buildEd25519Keys(keyPair: CryptoKeyPair): Promise<{ publicKey: st
 
   // SSH public key wire format: string("ssh-ed25519") + string(pubkey_bytes)
   const pubWire = concat(sshWriteString('ssh-ed25519'), sshWriteBytes(rawPub))
-  const publicKey = `ssh-ed25519 ${encodeBase64(pubWire)} generated@it-toolbox`
+  const publicKey = `ssh-ed25519 ${encodeBase64(pubWire)} generated@devbox`
 
   // Fingerprint = SHA-256 of the wire-format public key bytes, base64
   const fpBuf = await crypto.subtle.digest('SHA-256', new Uint8Array(pubWire))
@@ -409,7 +409,7 @@ async function buildEd25519Keys(keyPair: CryptoKeyPair): Promise<{ publicKey: st
   const pubSection = sshWriteBytes(rawPub)
   // private section: seed+pubkey (64 bytes)
   const privSection = sshWriteBytes(concat(seed, rawPub))
-  const comment = sshWriteString('generated@it-toolbox')
+  const comment = sshWriteString('generated@devbox')
   const checkInt = crypto.getRandomValues(new Uint8Array(4))
   const checkIntU32 = new DataView(checkInt.buffer).getUint32(0)
   const checkBytes = sshWriteUint32(checkIntU32)
@@ -500,7 +500,7 @@ async function buildRsaKeys(modulusLength: number): Promise<{ publicKey: string;
   }
 
   const pubWire = concat(sshWriteString('ssh-rsa'), mpint(e), mpint(n))
-  const publicKey = `ssh-rsa ${encodeBase64(pubWire)} generated@it-toolbox`
+  const publicKey = `ssh-rsa ${encodeBase64(pubWire)} generated@devbox`
 
   const fpBuf = await crypto.subtle.digest('SHA-256', new Uint8Array(pubWire))
   const fingerprint = `SHA256:${encodeBase64(new Uint8Array(fpBuf))}`

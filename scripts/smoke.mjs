@@ -2,14 +2,14 @@
 /**
  * 线上冒烟测试：覆盖全部 /api/* 接口与静态入口。
  * 用法：
- *   node scripts/smoke.mjs                        # 默认 https://ittool.wort.uk
- *   node scripts/smoke.mjs https://xxx.pages.dev   # 指定环境
- *   SMOKE_BASE=https://xxx.pages.dev node scripts/smoke.mjs
+ *   node scripts/smoke.mjs                        # 默认 http://127.0.0.1:8788
+ *   node scripts/smoke.mjs https://your-domain    # 指定线上环境
+ *   SMOKE_BASE=https://your-domain node scripts/smoke.mjs
  *
  * 退出码：0 全部通过；1 存在失败。
  */
 
-const BASE = (process.argv[2] || process.env.SMOKE_BASE || 'https://ittool.wort.uk').replace(/\/$/, '')
+const BASE = (process.argv[2] || process.env.SMOKE_BASE || 'http://127.0.0.1:8788').replace(/\/$/, '')
 const DEFAULT_TIMEOUT = 20_000
 
 /** @typedef {{ name: string, method?: string, path: string, body?: unknown, timeout?: number, check: (res: Response, json: any, text: string) => string | null }} Case */

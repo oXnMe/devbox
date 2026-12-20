@@ -19,7 +19,7 @@ i18n
     },
     detection: {
       order: ['localStorage', 'navigator', 'htmlTag'],
-      lookupLocalStorage: 'it-toolbox-language',
+      lookupLocalStorage: 'devbox-language',
       caches: ['localStorage'],
     },
   })
