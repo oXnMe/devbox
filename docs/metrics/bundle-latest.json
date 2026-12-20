@@ -1,0 +1,117 @@
+{
+  "generatedAt": "2026-12-20T08:29:32.620Z",
+  "totals": {
+    "jsFiles": 278,
+    "jsRawKB": 7914,
+    "jsGzipKB": 2669
+  },
+  "firstScreen": {
+    "files": [
+      "assets/index-Bjh0UjaT.js",
+      "assets/vendor-react-y8yaXcrV.js",
+      "assets/index-DBSW8LCm.css"
+    ],
+    "rawKB": 496,
+    "gzipKB": 148
+  },
+  "toolChunks": {
+    "count": 179,
+    "rawKB": 4956,
+    "gzipKB": 1575,
+    "inFirstScreen": []
+  },
+  "top10": [
+    {
+      "file": "main-Dp4sZEvF.js",
+      "raw": 799.9,
+      "gzip": 383.2
+    },
+    {
+      "file": "index-D5ba_-1O.js",
+      "raw": 946.5,
+      "gzip": 304.6
+    },
+    {
+      "file": "tools/svg-optimizer-DvjdR8cM.js",
+      "raw": 653.8,
+      "gzip": 206.2
+    },
+    {
+      "file": "tools/math-eval-JMDm0aWF.js",
+      "raw": 644.5,
+      "gzip": 188.4
+    },
+    {
+      "file": "tools/faker-data-BjBygmLF.js",
+      "raw": 529.3,
+      "gzip": 184.1
+    },
+    {
+      "file": "tools/js-formatter-BwKD1K6P.js",
+      "raw": 515.7,
+      "gzip": 141.5
+    },
+    {
+      "file": "tools/html-wysiwyg-editor-BzOPOxcK.js",
+      "raw": 310.3,
+      "gzip": 95.3
+    },
+    {
+      "file": "vendor-react-y8yaXcrV.js",
+      "raw": 281.2,
+      "gzip": 90.1
+    },
+    {
+      "file": "tools/sql-formatter-Bnp771az.js",
+      "raw": 288.8,
+      "gzip": 75.2
+    },
+    {
+      "file": "x509.es-B0U3S8h5.js",
+      "raw": 189.9,
+      "gzip": 48.2
+    }
+  ],
+  "vendors": [
+    {
+      "file": "tools/svg-optimizer-DvjdR8cM.js",
+      "raw": 653.8,
+      "gzip": 206.2
+    },
+    {
+      "file": "tools/math-eval-JMDm0aWF.js",
+      "raw": 644.5,
+      "gzip": 188.4
+    },
+    {
+      "file": "tools/faker-data-BjBygmLF.js",
+      "raw": 529.3,
+      "gzip": 184.1
+    },
+    {
+      "file": "vendor-react-y8yaXcrV.js",
+      "raw": 281.2,
+      "gzip": 90.1
+    },
+    {
+      "file": "tools/markdown-preview-B4tmCMxu.js",
+      "raw": 5.3,
+      "gzip": 2.4
+    },
+    {
+      "file": "tools/data-storage-Du-wTVcY.js",
+      "raw": 6.4,
+      "gzip": 2.1
+    },
+    {
+      "file": "tools/svg-to-data-uri-C_oJzqxt.js",
+      "raw": 4.3,
+      "gzip": 1.8
+    },
+    {
+      "file": "tools/ai-mock-data-CmGgZNmg.js",
+      "raw": 3.9,
+      "gzip": 1.6
+    }
+  ]
+}

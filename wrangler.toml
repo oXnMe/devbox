@@ -1,0 +1,23 @@
+# Cloudflare Workers 部署配置模板（不含个人 KV ID 与自定义域名，适用于公开仓库）
+# 实际部署时由 CI/脚本读取环境变量 CF_KV_CACHE_ID、CF_CUSTOM_DOMAIN 注入生成临时配置
+name = "it-toolbox"
+main = "functions/worker.ts"
+
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[vars]
+ENVIRONMENT = "production"
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "__KV_CACHE_ID__"

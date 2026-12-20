@@ -1,0 +1,283 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+
+    /* Crisp true-white Vercel / Linear light palette */
+    --bg-base-rgb: 255 255 255;
+    --bg-surface-rgb: 250 250 250;
+    --bg-raised-rgb: 244 244 245;
+    --bg-overlay-rgb: 228 228 231;
+
+    --border-subtle-rgb: 244 244 245;
+    --border-base-rgb: 228 228 231;
+    --border-strong-rgb: 212 212 216;
+
+    --accent-rgb: 79 70 229;
+    --accent-hover-rgb: 67 56 202;
+    --accent-dim: rgba(79, 70, 229, 0.10);
+
+    --text-primary-rgb: 9 9 11;
+    --text-secondary-rgb: 82 82 91;
+    --text-muted-rgb: 113 113 122;
+
+    --bg-base: #ffffff;
+    --bg-surface: #fafafa;
+    --bg-raised: #f4f4f5;
+    --bg-overlay: #e4e4e7;
+    --border-subtle: #f4f4f5;
+    --border-base: #e4e4e7;
+    --border-strong: #d4d4d8;
+    --accent: #4f46e5;
+    --accent-hover: #4338ca;
+    --text-primary: #09090b;
+    --text-secondary: #52525b;
+    --text-muted: #71717a;
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    /* Deep neutral carbon #09090B Linear / Raycast dark palette */
+    --bg-base-rgb: 9 9 11;
+    --bg-surface-rgb: 17 17 19;
+    --bg-raised-rgb: 24 24 27;
+    --bg-overlay-rgb: 39 39 42;
+
+    --border-subtle-rgb: 31 31 35;
+    --border-base-rgb: 39 39 42;
+    --border-strong-rgb: 63 63 70;
+
+    --accent-rgb: 129 140 248;
+    --accent-hover-rgb: 165 180 252;
+    --accent-dim: rgba(129, 140, 248, 0.14);
+
+    --text-primary-rgb: 250 250 250;
+    --text-secondary-rgb: 161 161 170;
+    --text-muted-rgb: 113 113 122;
+
+    --bg-base: #09090b;
+    --bg-surface: #111113;
+    --bg-raised: #18181b;
+    --bg-overlay: #27272a;
+    --border-subtle: #1f1f23;
+    --border-base: #27272a;
+    --border-strong: #3f3f46;
+    --accent: #818cf8;
+    --accent-hover: #a5b4fc;
+    --text-primary: #fafafa;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+  }
+
+  * {
+    @apply border-border-base;
+  }
+
+  html {
+    @apply bg-bg-base text-text-primary antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  html.theme-transitioning * {
+    transition-duration: 0ms !important;
+  }
+
+  body {
+    @apply bg-bg-base text-text-primary min-h-screen;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border-strong/70 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-text-muted;
+  }
+
+  ::selection {
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+}
+
+@layer components {
+  .tool-input {
+    @apply w-full rounded-lg bg-bg-surface border border-border-base px-3.5 py-2.5
+           text-sm text-text-primary placeholder:text-text-muted
+           focus:outline-none focus:border-accent/70 focus:ring-2 focus:ring-accent/15
+           resize-none transition-colors duration-150;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg
+           bg-accent text-bg-base font-medium text-xs sm:text-sm
+           hover:bg-accent-hover active:scale-[0.99]
+           transition-all duration-150 disabled:opacity-45 disabled:pointer-events-none;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg
+           bg-bg-surface border border-border-base text-text-secondary text-xs sm:text-sm font-medium
+           hover:text-text-primary hover:bg-bg-raised hover:border-border-strong
+           active:scale-[0.99] transition-all duration-150 disabled:opacity-45 disabled:pointer-events-none;
+  }
+
+  .surface-panel {
+    @apply rounded-xl bg-bg-surface border border-border-base;
+  }
+
+  .kbd-chip {
+    @apply inline-flex items-center justify-center px-1.5 py-0.5 rounded-md
+           bg-bg-raised border border-border-base font-mono text-[11px] font-medium
+           text-text-muted leading-none select-none;
+  }
+}
+
+/* Unified Prose & Cheatsheet Markdown Styling */
+.devbox-md {
+  @apply text-[13px] leading-relaxed text-text-secondary;
+}
+
+.devbox-md > *:first-child {
+  @apply mt-0;
+}
+.devbox-md > *:last-child {
+  @apply mb-0;
+}
+
+.devbox-md p {
+  @apply my-2;
+}
+
+.devbox-md h4,
+.devbox-md h5 {
+  @apply text-xs font-semibold text-text-primary mt-4 mb-2 tracking-wide;
+}
+
+.devbox-md ul,
+.devbox-md ol {
+  @apply my-2 pl-4 space-y-1;
+}
+.devbox-md ul {
+  @apply list-disc;
+}
+.devbox-md ol {
+  @apply list-decimal;
+}
+
+.devbox-md a {
+  @apply text-accent hover:underline underline-offset-2;
+}
+
+.devbox-md strong {
+  @apply font-semibold text-text-primary;
+}
+
+.devbox-md hr {
+  @apply my-3 border-border-subtle;
+}
+
+.devbox-md blockquote {
+  @apply my-2.5 pl-3 border-l-2 border-accent/60 text-text-muted text-xs;
+}
+
+.devbox-md :not(pre) > code {
+  @apply px-1.5 py-0.5 rounded bg-bg-raised border border-border-subtle
+         font-mono text-[12px] text-accent break-words;
+}
+
+.devbox-md pre {
+  @apply relative my-2.5 rounded-lg bg-bg-base border border-border-base
+         p-3 overflow-x-auto font-mono text-[12px] leading-relaxed text-text-primary;
+}
+
+.devbox-md pre code {
+  @apply bg-transparent border-0 p-0 text-inherit font-mono text-[12px];
+}
+
+.devbox-md table {
+  @apply w-full my-2.5 border-collapse text-xs;
+}
+
+.devbox-md thead th {
+  @apply text-left font-medium text-text-muted pb-2 pt-1 px-2 border-b border-border-base;
+}
+
+.devbox-md tbody td {
+  @apply py-2 px-2 border-b border-border-subtle align-top;
+}
+
+.devbox-md tbody tr:last-child td {
+  @apply border-b-0;
+}
+
+.devbox-md tbody tr:hover td {
+  @apply bg-bg-raised/40;
+}
+
+/* Syntax highlight tokens (clean Linear dark & light palette) */
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in {
+  color: #818cf8;
+}
+:root:not(.dark) .hljs-keyword,
+:root:not(.dark) .hljs-selector-tag,
+:root:not(.dark) .hljs-built_in {
+  color: #4f46e5;
+}
+.hljs-string,
+.hljs-attr,
+.hljs-symbol {
+  color: #34d399;
+}
+:root:not(.dark) .hljs-string,
+:root:not(.dark) .hljs-attr,
+:root:not(.dark) .hljs-symbol {
+  color: #059669;
+}
+.hljs-number,
+.hljs-literal,
+.hljs-variable {
+  color: #f59e0b;
+}
+:root:not(.dark) .hljs-number,
+:root:not(.dark) .hljs-literal,
+:root:not(.dark) .hljs-variable {
+  color: #d97706;
+}
+.hljs-comment,
+.hljs-meta {
+  color: #71717a;
+  font-style: italic;
+}
+.hljs-title,
+.hljs-function,
+.hljs-section {
+  color: #60a5fa;
+}
+:root:not(.dark) .hljs-title,
+:root:not(.dark) .hljs-function,
+:root:not(.dark) .hljs-section {
+  color: #2563eb;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
