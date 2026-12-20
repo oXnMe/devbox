@@ -47,7 +47,7 @@ pnpm test:e2e      # Playwright 端到端测试
 | `CLOUDFLARE_ACCOUNT_ID` | 是 | Cloudflare Account ID |
 | `CF_KV_CACHE_ID` | 是 | Workers KV `CACHE` 命名空间 ID |
 | `CF_CUSTOM_DOMAIN` | 否 | 自定义域名（留空则仅部署 `.workers.dev`） |
-| `CF_WORKER_NAME` | 否 | Worker 名称（默认 `it-toolbox`） |
+| `CF_WORKER_NAME` | 否 | Worker 名称（默认 `devbox`） |
 
 ## 开源致谢与许可说明
 

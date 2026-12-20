@@ -32,5 +32,5 @@ if (customDomain) {
 const outPath = join(root, 'wrangler.deploy.toml')
 writeFileSync(outPath, toml)
 console.log(
-  `Generated wrangler.deploy.toml (worker=${workerName || 'it-toolbox'}, customDomain=${customDomain ? 'configured' : 'none'})`,
+  `Generated wrangler.deploy.toml (worker=${workerName || 'devbox'}, customDomain=${customDomain ? 'configured' : 'none'})`,
 )
