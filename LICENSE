@@ -1,6 +1,11 @@
 MIT License
 
-Copyright (c) 2026 An
+Copyright (c) 2026 oXnMe (DevBox)
+
+Portions of this project include or build upon MIT-licensed works:
+- Copyright (c) 2026 An (https://github.com/Zoroaaa/it-toolbox)
+- Copyright (c) 2022 小弟调调™ (https://github.com/jaywcjlove/reference)
+- Copyright (c) 2019 小弟调调™ (https://github.com/jaywcjlove/linux-command)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

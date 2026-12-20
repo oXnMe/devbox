@@ -49,8 +49,14 @@ pnpm test:e2e      # Playwright 端到端测试
 | `CF_CUSTOM_DOMAIN` | 否 | 自定义域名（留空则仅部署 `.workers.dev`） |
 | `CF_WORKER_NAME` | 否 | Worker 名称（默认 `it-toolbox`） |
 
-## 开源致谢（MIT）
+## 开源致谢与许可说明
 
-- [Zoroaaa/it-toolbox](https://github.com/Zoroaaa/it-toolbox) & [CorentinTh/it-tools](https://github.com/CorentinTh/it-tools)
-- [jaywcjlove/reference](https://github.com/jaywcjlove/reference)
-- [jaywcjlove/linux-command](https://github.com/jaywcjlove/linux-command)
+本项目以 **MIT License** 开源（详见 [LICENSE](./LICENSE)）。
+
+**MIT 代码与内容来源**（均已保留原始版权声明）：
+- [Zoroaaa/it-toolbox](https://github.com/Zoroaaa/it-toolbox)（MIT）
+- [jaywcjlove/reference](https://github.com/jaywcjlove/reference)（MIT）
+- [jaywcjlove/linux-command](https://github.com/jaywcjlove/linux-command)（MIT）
+
+**功能方向参考**：
+- 补齐工具清单时参考了 [CorentinTh/it-tools](https://github.com/CorentinTh/it-tools)（GPL-3.0）的公开工具目录与功能点；所有对应工具均基于 MIT/BSD 许可依赖在 TypeScript + React 下独立重写，未复用其任何源代码。
