@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { Search, Copy, Check } from 'lucide-react'
 import { ToolLayout } from '@/components/tool/ToolLayout'
 import { getAsciiTable, searchAscii } from '@core/encoding'
@@ -11,10 +11,13 @@ export default function AsciiTable() {
   const addRecentTool = useAppStore((s) => s.addRecentTool)
   const { copy, copied } = useClipboard()
 
-  const table = useMemo(() => {
+  useEffect(() => {
     addRecentTool(meta.id)
+  }, [addRecentTool])
+
+  const table = useMemo(() => {
     return query ? searchAscii(query) : getAsciiTable()
-  }, [query, addRecentTool])
+  }, [query])
 
   const reset = () => {
     setQuery('')

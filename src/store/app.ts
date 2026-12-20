@@ -228,12 +228,18 @@ export const useAppStore = create<AppStore>()(
 
       recentItems: [],
       addRecentItem: (item) =>
-        set((s) => ({
-          recentItems: [
-            item,
-            ...s.recentItems.filter((r) => !(r.kind === item.kind && r.id === item.id)),
-          ].slice(0, LIMITS.recentItems),
-        })),
+        set((s) => {
+          const head = s.recentItems[0]
+          if (head && head.kind === item.kind && head.id === item.id && head.title === item.title) {
+            return s
+          }
+          return {
+            recentItems: [
+              item,
+              ...s.recentItems.filter((r) => !(r.kind === item.kind && r.id === item.id)),
+            ].slice(0, LIMITS.recentItems),
+          }
+        }),
 
       history: {},
       addHistory: (toolId, input) => {
@@ -274,15 +280,25 @@ export const useAppStore = create<AppStore>()(
       recentTools: [],
       addRecentTool: (id) => {
         const tool = getToolById(id)
-        set((s) => ({
-          recentTools: [id, ...s.recentTools.filter((t) => t !== id)].slice(0, LIMITS.recentTools),
-          recentItems: tool
-            ? [
-                { kind: 'tool' as const, id, title: tool.name },
-                ...s.recentItems.filter((r) => !(r.kind === 'tool' && r.id === id)),
-              ].slice(0, LIMITS.recentItems)
-            : s.recentItems,
-        }))
+        set((s) => {
+          const headItem = s.recentItems[0]
+          const sameToolHead = s.recentTools[0] === id
+          const sameItemHead =
+            !tool || (headItem && headItem.kind === 'tool' && headItem.id === id)
+          if (sameToolHead && sameItemHead) return s
+          return {
+            recentTools: [id, ...s.recentTools.filter((t) => t !== id)].slice(
+              0,
+              LIMITS.recentTools,
+            ),
+            recentItems: tool
+              ? [
+                  { kind: 'tool' as const, id, title: tool.name },
+                  ...s.recentItems.filter((r) => !(r.kind === 'tool' && r.id === id)),
+                ].slice(0, LIMITS.recentItems)
+              : s.recentItems,
+          }
+        })
       },
 
       themeMode: 'system',
