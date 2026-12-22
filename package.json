@@ -51,7 +51,7 @@
     "figlet": "^1.13.0",
     "fuse.js": "^7.0.0",
     "highlight.js": "^11.10.0",
-    "hono": "^4.6.0",
+    "hono": "^4.13.27",
     "i18next": "^25.10.5",
     "i18next-browser-languagedetector": "^8.2.1",
     "jose": "^5.9.0",
