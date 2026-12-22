@@ -21,3 +21,19 @@ binding = "AI"
 [[kv_namespaces]]
 binding = "CACHE"
 id = "__KV_CACHE_ID__"
+
+[[ratelimits]]
+name = "AI_RATE_LIMITER"
+namespace_id = "1001"
+
+[ratelimits.simple]
+limit = 15
+period = 60
+
+[[ratelimits]]
+name = "API_RATE_LIMITER"
+namespace_id = "1002"
+
+[ratelimits.simple]
+limit = 60
+period = 60

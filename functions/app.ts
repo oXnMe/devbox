@@ -11,10 +11,18 @@ import { headersCheckRoute } from './api/routes/headers-check'
 
 const DEV_ALLOWED_ORIGINS = new Set(['http://localhost:5173', 'http://127.0.0.1:5173'])
 
+function getClientIp(req: Request): string {
+  return (
+    req.headers.get('cf-connecting-ip')?.trim() ||
+    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    'unknown'
+  )
+}
+
 export function createApp() {
   const app = new Hono<{ Bindings: Env }>()
 
-  // 禁止跨域调用：不返回 CORS 放行头，并拦截跨站 Origin / Sec-Fetch-Site / OPTIONS 预检请求
+  // 1. 禁止跨域调用：不返回 CORS 放行头，并拦截跨站 Origin / Sec-Fetch-Site / OPTIONS 预检请求
   app.use('/api/*', async (c, next) => {
     const reqOrigin = new URL(c.req.url).origin
     const origin = c.req.header('origin')
@@ -34,6 +42,36 @@ export function createApp() {
 
     if (secFetchSite && secFetchSite === 'cross-site') {
       return c.json({ success: false, error: '禁止跨域调用' }, 403)
+    }
+
+    await next()
+  })
+
+  // 2. Workers 原生 Rate Limiting Binding：按单 IP 限流（零 KV 写入消耗）
+  app.use('/api/*', async (c, next) => {
+    const path = c.req.path
+    if (path === '/api/health') {
+      await next()
+      return
+    }
+
+    const isAi = path.startsWith('/api/ai')
+    const limiter = isAi ? c.env?.AI_RATE_LIMITER : c.env?.API_RATE_LIMITER
+    if (limiter && typeof limiter.limit === 'function') {
+      const ip = getClientIp(c.req.raw)
+      const { success } = await limiter.limit({ key: `${isAi ? 'ai' : 'api'}:${ip}` })
+      if (!success) {
+        c.header('Retry-After', '60')
+        return c.json(
+          {
+            success: false,
+            error: isAi
+              ? 'AI 请求过于频繁，请 1 分钟后再试（单 IP 每分钟限 15 次）'
+              : '接口请求过于频繁，请 1 分钟后再试（单 IP 每分钟限 60 次）',
+          },
+          429,
+        )
+      }
     }
 
     await next()

@@ -84,6 +84,42 @@ describe('健康检查与同源保护', () => {
     )
     expect(sameOriginRes.status).toBe(200)
   })
+
+  it('AI 与普通 API 触发单 IP 限流时返回 429 与 Retry-After', async () => {
+    const aiLimit = vi.fn(async () => ({ success: false }))
+    const apiLimit = vi.fn(async () => ({ success: false }))
+    const limitedEnv = {
+      ...env,
+      AI_RATE_LIMITER: { limit: aiLimit },
+      API_RATE_LIMITER: { limit: apiLimit },
+    } as unknown as Env
+
+    const aiRes = await app.request(
+      '/api/ai/explain',
+      {
+        method: 'POST',
+        headers: { 'cf-connecting-ip': '203.0.113.10' },
+        body: JSON.stringify({ code: 'const a = 1' }),
+      },
+      limitedEnv,
+    )
+    expect(aiRes.status).toBe(429)
+    expect(aiRes.headers.get('retry-after')).toBe('60')
+    expect(aiLimit).toHaveBeenCalledWith({ key: 'ai:203.0.113.10' })
+    expect(ai.run).not.toHaveBeenCalled()
+
+    const dnsRes = await app.request(
+      '/api/dns?domain=example.com',
+      { headers: { 'cf-connecting-ip': '203.0.113.10' } },
+      limitedEnv,
+    )
+    expect(dnsRes.status).toBe(429)
+    expect(apiLimit).toHaveBeenCalledWith({ key: 'api:203.0.113.10' })
+
+    // /api/health 不受限流影响
+    const healthRes = await app.request('/api/health', {}, limitedEnv)
+    expect(healthRes.status).toBe(200)
+  })
 })
 
 describe('DNS 接口', () => {
