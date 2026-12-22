@@ -4,20 +4,23 @@ import type { Env } from '../../types'
 export const aiRoute = new Hono<{ Bindings: Env }>()
 
 /**
- * Workers AI 的模型 ID 是有生命周期的配置项，不是稳定的常量：
- * @cf/meta/llama-3.1-8b-instruct 已于 2026-05-30 退役；
- * @cf/meta/llama-3.1-8b-instruct-fast 已不在当前模型目录，文档页提示
- * “Model not available”，运行时虽仍可调用，但随时可能下线。
- * 主模型改用目录中可查到的 FP8 版本，其余候选保持不变。
+ * Workers AI 模型按「可用性 + 单次 Neurons 成本」从低到高排序：
+ * 1. @cf/ibm-granite/granite-4.0-h-micro ($0.017/M in, $0.112/M out, 无思考 token, 单次约 1.8~4 Neurons)
+ * 2. @cf/google/gemma-4-26b-a4b-it      ($0.10/M in,  $0.30/M out, 关闭 thinking 后单次约 5~8 Neurons)
+ * 3. @cf/zai-org/glm-4.7-flash          ($0.0605/M in,$0.40/M out, 关闭 thinking 后兜底)
  *
- * 这里不再用 JS 超时提前返回：实测超时后返回会让边缘取消上游子请求，
- * 业务 JSON 被 Cloudflare HTML 502 覆盖。直接 await 模型自然完成。
+ * 注意：
+ * - granite-4.0-h-micro 默认 max_tokens 仅 256，必须显式传入 max_tokens 防止 JSON 被截断。
+ * - gemma-4-26b-a4b-it 与 glm-4.7-flash 默认开启思考推理（单次易消耗 35+ Neurons），
+ *   通过 chat_template_kwargs.enable_thinking = false 显式关闭思考。
  */
 const AI_MODELS = [
-  '@cf/meta/llama-3.1-8b-instruct-fp8',
-  '@cf/zai-org/glm-4.7-flash',
-  '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+  { id: '@cf/ibm-granite/granite-4.0-h-micro', disableThinking: false },
+  { id: '@cf/google/gemma-4-26b-a4b-it', disableThinking: true },
+  { id: '@cf/zai-org/glm-4.7-flash', disableThinking: true },
 ] as const
+
+const DEFAULT_MAX_TOKENS = 1536
 
 type AiMessage = { role: string; content: string }
 type AiRawOutput = {
@@ -38,17 +41,21 @@ function extractAiText(output: AiRawOutput): string {
 /** 单模型调用：空响应兜底、异常转结构化错误 */
 async function runSingleModel(
   env: Env,
-  model: string,
+  spec: (typeof AI_MODELS)[number],
   messages: AiMessage[],
   jsonMode = false,
 ): Promise<AiOutcome> {
   try {
-    const payload: Record<string, unknown> = { messages }
+    const payload: Record<string, unknown> = {
+      messages,
+      max_tokens: DEFAULT_MAX_TOKENS,
+    }
     if (jsonMode) payload.response_format = { type: 'json_object' }
-    const output = (await env.AI.run(model as keyof AiModels, payload as never)) as AiRawOutput
+    if (spec.disableThinking) payload.chat_template_kwargs = { enable_thinking: false }
+    const output = (await env.AI.run(spec.id as keyof AiModels, payload as never)) as AiRawOutput
     const text = extractAiText(output)
     if (!text.trim()) return { ok: false, error: '返回内容为空' }
-    return { ok: true, value: text, model }
+    return { ok: true, value: text, model: spec.id }
   } catch (e) {
     const message = (e as Error).message || '调用失败'
     return { ok: false, error: message.slice(0, 160) }
@@ -62,15 +69,15 @@ async function runAiModel(
   options: { jsonMode?: boolean } = {},
 ): Promise<AiOutcome> {
   if (!env.AI || typeof env.AI.run !== 'function') {
-    return { ok: false, error: 'AI 绑定未配置，请在 Pages 项目中绑定 Workers AI' }
+    return { ok: false, error: 'AI 绑定未配置，请在 Cloudflare Workers 项目中绑定 Workers AI' }
   }
 
   const failures: string[] = []
 
-  for (const model of AI_MODELS) {
-    const outcome = await runSingleModel(env, model, messages, options.jsonMode)
+  for (const spec of AI_MODELS) {
+    const outcome = await runSingleModel(env, spec, messages, options.jsonMode)
     if (outcome.ok) return outcome
-    failures.push(`${model} → ${outcome.error}`)
+    failures.push(`${spec.id} → ${outcome.error}`)
   }
 
   return { ok: false, error: `AI 调用失败（${failures.join('；')}）` }
@@ -279,7 +286,7 @@ async function runAiJson(
   messages: AiMessage[],
   normalize: (data: unknown) => unknown,
 ): Promise<AiJsonOutcome> {
-  const first = await runAiModel(env, messages)
+  const first = await runAiModel(env, messages, { jsonMode: true })
   if (!first.ok) return first
 
   const firstParsed = parseAiJson(first.value)

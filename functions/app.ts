@@ -1,5 +1,4 @@
 import { Hono } from 'hono'
-import { cors } from 'hono/cors'
 import type { Env } from './types'
 import { ipRoute } from './api/routes/ip'
 import { dnsRoute } from './api/routes/dns'
@@ -10,10 +9,35 @@ import { whoisRoute } from './api/routes/whois'
 import { sslCheckRoute } from './api/routes/ssl-check'
 import { headersCheckRoute } from './api/routes/headers-check'
 
+const DEV_ALLOWED_ORIGINS = new Set(['http://localhost:5173', 'http://127.0.0.1:5173'])
+
 export function createApp() {
   const app = new Hono<{ Bindings: Env }>()
 
-  app.use('/api/*', cors())
+  // 禁止跨域调用：不返回 CORS 放行头，并拦截跨站 Origin / Sec-Fetch-Site / OPTIONS 预检请求
+  app.use('/api/*', async (c, next) => {
+    const reqOrigin = new URL(c.req.url).origin
+    const origin = c.req.header('origin')
+    const secFetchSite = c.req.header('sec-fetch-site')
+    const isProd = c.env?.ENVIRONMENT === 'production'
+
+    if (c.req.method === 'OPTIONS') {
+      return c.json({ success: false, error: '禁止跨域调用' }, 403)
+    }
+
+    if (origin) {
+      const allowed = origin === reqOrigin || (!isProd && DEV_ALLOWED_ORIGINS.has(origin))
+      if (!allowed) {
+        return c.json({ success: false, error: '禁止跨域调用' }, 403)
+      }
+    }
+
+    if (secFetchSite && secFetchSite === 'cross-site') {
+      return c.json({ success: false, error: '禁止跨域调用' }, 403)
+    }
+
+    await next()
+  })
 
   app.get('/api/health', (c) => c.json({ ok: true, ts: Date.now() }))
 

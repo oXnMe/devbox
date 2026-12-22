@@ -38,11 +38,51 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('健康检查', () => {
-  it('返回 ok', async () => {
+describe('健康检查与同源保护', () => {
+  it('返回 ok 且不附带放行跨域的 CORS 头', async () => {
     const res = await app.request('/api/health', {}, env)
     expect(res.status).toBe(200)
+    expect(res.headers.get('access-control-allow-origin')).toBeNull()
     expect(await json(res)).toMatchObject({ ok: true })
+  })
+
+  it('拒绝跨站 Origin 与 OPTIONS 预检请求', async () => {
+    const prodEnv = { ...env, ENVIRONMENT: 'production' } as unknown as Env
+    const crossRes = await app.request(
+      'https://tools.example.com/api/ai/naming',
+      {
+        method: 'POST',
+        headers: { origin: 'https://evil.example.net' },
+        body: JSON.stringify({ description: 'test', style: 'camelCase', type: 'function' }),
+      },
+      prodEnv,
+    )
+    expect(crossRes.status).toBe(403)
+    expect(await json(crossRes)).toMatchObject({ success: false, error: '禁止跨域调用' })
+
+    const optRes = await app.request(
+      'https://tools.example.com/api/ai/naming',
+      { method: 'OPTIONS', headers: { origin: 'https://evil.example.net' } },
+      prodEnv,
+    )
+    expect(optRes.status).toBe(403)
+
+    const crossSiteRes = await app.request(
+      'https://tools.example.com/api/health',
+      { headers: { 'sec-fetch-site': 'cross-site' } },
+      prodEnv,
+    )
+    expect(crossSiteRes.status).toBe(403)
+  })
+
+  it('允许同源请求正常通过', async () => {
+    const prodEnv = { ...env, ENVIRONMENT: 'production' } as unknown as Env
+    const sameOriginRes = await app.request(
+      'https://tools.example.com/api/health',
+      { headers: { origin: 'https://tools.example.com', 'sec-fetch-site': 'same-origin' } },
+      prodEnv,
+    )
+    expect(sameOriginRes.status).toBe(200)
   })
 })
 
@@ -435,9 +475,9 @@ describe('AI 接口契约', () => {
 
   it('全部候选模型不可用时返回 502 JSON 并携带模型原因', async () => {
     ai.run
-      .mockRejectedValueOnce(new Error('No such model: fp8'))
+      .mockRejectedValueOnce(new Error('No such model: granite'))
+      .mockRejectedValueOnce(new Error('No such model: gemma'))
       .mockRejectedValueOnce(new Error('No such model: glm'))
-      .mockRejectedValueOnce(new Error('No such model: 70b'))
 
     const res = await app.request(
       '/api/ai/explain',
@@ -447,8 +487,17 @@ describe('AI 接口契约', () => {
     expect(res.status).toBe(502)
     const body = await json(res)
     expect(body.success).toBe(false)
-    expect(String(body.error)).toContain('@cf/meta/llama-3.1-8b-instruct-fp8')
+    expect(String(body.error)).toContain('@cf/ibm-granite/granite-4.0-h-micro')
     expect(ai.run).toHaveBeenCalledTimes(3)
+    // 降级模型必须显式关闭 thinking，避免消耗额外推理额度
+    expect(ai.run).toHaveBeenNthCalledWith(
+      2,
+      '@cf/google/gemma-4-26b-a4b-it',
+      expect.objectContaining({
+        max_tokens: 1536,
+        chat_template_kwargs: { enable_thinking: false },
+      }),
+    )
   })
 })
 
