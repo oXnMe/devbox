@@ -39,12 +39,20 @@ test.describe('DevBox 三合一工作台核心流程', () => {
     expect(errors).toEqual([])
   })
 
-  test('全局 Cmd+K 命令面板跨库检索', async ({ page }) => {
+  test('全局 Cmd+K 命令面板跨库检索与智能识别', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: '打开全局搜索' }).click()
     const dialog = page.getByRole('dialog', { name: '全局命令搜索' })
     await expect(dialog).toBeVisible()
-    await dialog.getByPlaceholder(/搜索 179 个工具/).fill('chmod')
+    const searchInput = dialog.getByPlaceholder(/搜索 \d+ 个工具/)
+    await searchInput.fill('chmod')
     await expect(dialog.getByText('chmod', { exact: true }).first()).toBeVisible()
+
+    // 智能识别测试：粘贴 JWT Token 自动推荐 JWT 解析
+    await searchInput.fill(
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U',
+    )
+    await expect(dialog.getByTestId('smart-detect-section')).toBeVisible()
+    await expect(dialog.getByTestId('smart-detect-section')).toContainText('JWT Token')
   })
 })

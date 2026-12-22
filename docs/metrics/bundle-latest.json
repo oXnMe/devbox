@@ -1,23 +1,23 @@
 {
-  "generatedAt": "2026-12-20T08:29:32.620Z",
+  "generatedAt": "2026-12-22T08:53:44.209Z",
   "totals": {
-    "jsFiles": 278,
-    "jsRawKB": 7914,
-    "jsGzipKB": 2669
+    "jsFiles": 290,
+    "jsRawKB": 8150,
+    "jsGzipKB": 2748
   },
   "firstScreen": {
     "files": [
-      "assets/index-Bjh0UjaT.js",
+      "assets/index-DBUWuoNe.js",
       "assets/vendor-react-y8yaXcrV.js",
-      "assets/index-DBSW8LCm.css"
+      "assets/index-B8VhH5Mj.css"
     ],
-    "rawKB": 496,
-    "gzipKB": 148
+    "rawKB": 516,
+    "gzipKB": 155
   },
   "toolChunks": {
-    "count": 179,
-    "rawKB": 4956,
-    "gzipKB": 1575,
+    "count": 188,
+    "rawKB": 5000,
+    "gzipKB": 1592,
     "inFirstScreen": []
   },
   "top10": [
@@ -32,27 +32,27 @@
       "gzip": 304.6
     },
     {
-      "file": "tools/svg-optimizer-DvjdR8cM.js",
+      "file": "tools/svg-optimizer-S2ZkD2b3.js",
       "raw": 653.8,
       "gzip": 206.2
     },
     {
-      "file": "tools/math-eval-JMDm0aWF.js",
+      "file": "tools/math-eval-BsX4kuow.js",
       "raw": 644.5,
       "gzip": 188.4
     },
     {
-      "file": "tools/faker-data-BjBygmLF.js",
+      "file": "tools/faker-data-BsDR9XjV.js",
       "raw": 529.3,
       "gzip": 184.1
     },
     {
-      "file": "tools/js-formatter-BwKD1K6P.js",
+      "file": "tools/js-formatter-BDScXzsR.js",
       "raw": 515.7,
       "gzip": 141.5
     },
     {
-      "file": "tools/html-wysiwyg-editor-BzOPOxcK.js",
+      "file": "tools/html-wysiwyg-editor-BqDNTzgs.js",
       "raw": 310.3,
       "gzip": 95.3
     },
@@ -62,29 +62,29 @@
       "gzip": 90.1
     },
     {
-      "file": "tools/sql-formatter-Bnp771az.js",
+      "file": "tools/sql-formatter-B2nIc3Nm.js",
       "raw": 288.8,
       "gzip": 75.2
     },
     {
-      "file": "x509.es-B0U3S8h5.js",
-      "raw": 189.9,
-      "gzip": 48.2
+      "file": "index-DBUWuoNe.js",
+      "raw": 174.4,
+      "gzip": 53.6
     }
   ],
   "vendors": [
     {
-      "file": "tools/svg-optimizer-DvjdR8cM.js",
+      "file": "tools/svg-optimizer-S2ZkD2b3.js",
       "raw": 653.8,
       "gzip": 206.2
     },
     {
-      "file": "tools/math-eval-JMDm0aWF.js",
+      "file": "tools/math-eval-BsX4kuow.js",
       "raw": 644.5,
       "gzip": 188.4
     },
     {
-      "file": "tools/faker-data-BjBygmLF.js",
+      "file": "tools/faker-data-BsDR9XjV.js",
       "raw": 529.3,
       "gzip": 184.1
     },
@@ -94,22 +94,22 @@
       "gzip": 90.1
     },
     {
-      "file": "tools/markdown-preview-B4tmCMxu.js",
+      "file": "tools/markdown-preview-CA9wPJoq.js",
       "raw": 5.3,
       "gzip": 2.4
     },
     {
-      "file": "tools/data-storage-Du-wTVcY.js",
+      "file": "tools/data-storage-BzH4vrBf.js",
       "raw": 6.4,
       "gzip": 2.1
     },
     {
-      "file": "tools/svg-to-data-uri-C_oJzqxt.js",
+      "file": "tools/svg-to-data-uri-DBlLL1Op.js",
       "raw": 4.3,
       "gzip": 1.8
     },
     {
-      "file": "tools/ai-mock-data-CmGgZNmg.js",
+      "file": "tools/ai-mock-data-MWJiA_U-.js",
       "raw": 3.9,
       "gzip": 1.6
     }

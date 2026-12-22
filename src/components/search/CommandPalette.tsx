@@ -1,6 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { Search, Wrench, BookOpen, Terminal, ArrowRight, X, Loader2 } from 'lucide-react'
+import {
+  Search,
+  Wrench,
+  BookOpen,
+  Terminal,
+  ArrowRight,
+  X,
+  Loader2,
+  Sparkles,
+  ClipboardPaste,
+} from 'lucide-react'
+import { detectInputContent, type SmartSuggestion } from '@core/smart-detect'
 import { TOOLS } from '@/registry'
 import {
   loadLinuxIndex,
@@ -9,6 +20,7 @@ import {
   type ReferenceIndexItem,
 } from '@/lib/docs-data'
 import { getItemHref } from '@/lib/crosslinks'
+import { toast } from '@/lib/toast'
 import { useAppStore, type ItemKind, type SearchScope } from '@/store/app'
 
 interface UnifiedResult {
@@ -18,6 +30,8 @@ interface UnifiedResult {
   subtitle: string
   badge: string
   score: number
+  isSmart?: boolean
+  colorSwatch?: string
 }
 
 const SCOPES: Array<{ id: SearchScope; label: string }> = [
@@ -99,7 +113,26 @@ export function CommandPalette() {
     }
   }, [open, refItems.length, linuxItems.length])
 
-  const results = useMemo<UnifiedResult[]>(() => {
+  const smartSuggestions = useMemo<SmartSuggestion[]>(() => {
+    if (scope !== 'all' && scope !== 'tool') return []
+    if (query.trim().length < 3) return []
+    return detectInputContent(query)
+  }, [query, scope])
+
+  const smartItems = useMemo<UnifiedResult[]>(() => {
+    return smartSuggestions.map((s) => ({
+      kind: 'tool' as const,
+      id: s.toolId,
+      title: s.toolName,
+      subtitle: s.preview || `识别为 ${s.detectedType}`,
+      badge: s.detectedType,
+      score: s.confidence + 200,
+      isSmart: true,
+      colorSwatch: s.colorSwatch,
+    }))
+  }, [smartSuggestions])
+
+  const standardResults = useMemo<UnifiedResult[]>(() => {
     const q = query.trim()
 
     if (!q) {
@@ -110,7 +143,12 @@ export function CommandPalette() {
             kind: r.kind,
             id: r.id,
             title: r.title,
-            subtitle: r.kind === 'tool' ? '最近使用的工具' : r.kind === 'reference' ? '最近查阅的速查表' : '最近查阅的命令',
+            subtitle:
+              r.kind === 'tool'
+                ? '最近使用的工具'
+                : r.kind === 'reference'
+                  ? '最近查阅的速查表'
+                  : '最近查阅的命令',
             badge: r.kind === 'tool' ? 'TOOL' : r.kind === 'reference' ? 'REF' : 'CMD',
             score: 100,
           })
@@ -172,10 +210,12 @@ export function CommandPalette() {
       return defaults.slice(0, 20)
     }
 
+    const smartIds = new Set(smartSuggestions.map((s) => s.toolId))
     const matches: UnifiedResult[] = []
 
     if (scope === 'all' || scope === 'tool') {
       for (const t of TOOLS) {
+        if (smartIds.has(t.id)) continue
         const extra = `${t.id} ${t.nameEn} ${t.tags.join(' ')} ${(t.keywords ?? []).join(' ')}`
         const score = scoreMatch(q, t.name, t.description, extra)
         if (score > 0) {
@@ -225,28 +265,55 @@ export function CommandPalette() {
 
     matches.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title))
     return matches.slice(0, 30)
-  }, [query, scope, refItems, linuxItems, recentItems])
+  }, [query, scope, refItems, linuxItems, recentItems, smartSuggestions])
+
+  const allResults = useMemo<UnifiedResult[]>(
+    () => [...smartItems, ...standardResults],
+    [smartItems, standardResults],
+  )
 
   useEffect(() => {
     setActiveIndex(0)
   }, [query, scope, open])
 
   const selectItem = (item: UnifiedResult) => {
+    if (item.isSmart && query.trim()) {
+      try {
+        sessionStorage.setItem('devbox:smart-input', query)
+      } catch {
+        // ignore storage quota errors
+      }
+    }
     setOpen(false)
     setQuery('')
     void navigate({ to: getItemHref(item.kind, item.id) })
   }
 
+  const handleClipboardDetect = async () => {
+    try {
+      const text = await navigator.clipboard.readText()
+      if (!text.trim()) {
+        toast.info('剪贴板为空，请先复制需要识别的文本')
+        return
+      }
+      setScope('all')
+      setQuery(text)
+      inputRef.current?.focus()
+    } catch {
+      toast.error('无法读取剪贴板，请直接粘贴 (⌘V / Ctrl+V) 到输入框')
+    }
+  }
+
   const onInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
-      setActiveIndex((i) => (results.length ? (i + 1) % results.length : 0))
+      setActiveIndex((i) => (allResults.length ? (i + 1) % allResults.length : 0))
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
-      setActiveIndex((i) => (results.length ? (i - 1 + results.length) % results.length : 0))
-    } else if (e.key === 'Enter' && results[activeIndex]) {
+      setActiveIndex((i) => (allResults.length ? (i - 1 + allResults.length) % allResults.length : 0))
+    } else if (e.key === 'Enter' && allResults[activeIndex]) {
       e.preventDefault()
-      selectItem(results[activeIndex])
+      selectItem(allResults[activeIndex])
     } else if (e.key === 'Tab') {
       e.preventDefault()
       const idx = SCOPES.findIndex((s) => s.id === scope)
@@ -276,7 +343,7 @@ export function CommandPalette() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onInputKeyDown}
-            placeholder="搜索 179 个工具、212 篇速查表或 624 个 Linux 命令..."
+            placeholder={`搜索 ${TOOLS.length} 个工具、212 篇速查表或 624 个 Linux 命令，或粘贴文本智能识别...`}
             className="flex-1 bg-transparent text-sm text-text-primary placeholder:text-text-muted focus:outline-none"
           />
           {loadingDocs && <Loader2 className="w-3.5 h-3.5 text-text-muted animate-spin" />}
@@ -293,8 +360,8 @@ export function CommandPalette() {
           <span className="kbd-chip">ESC</span>
         </div>
 
-        {/* Scope Tabs */}
-        <div className="flex items-center justify-between px-3 py-2 border-b border-border-subtle bg-bg-base/50">
+        {/* Scope Tabs + Clipboard Smart Detect */}
+        <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border-subtle bg-bg-base/50 flex-wrap">
           <div className="flex items-center gap-1">
             {SCOPES.map((s) => (
               <button
@@ -311,52 +378,133 @@ export function CommandPalette() {
               </button>
             ))}
           </div>
-          <span className="text-[11px] text-text-muted hidden sm:inline">
-            Tab 切换范围 · ↑↓ 选择 · Enter 打开
-          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleClipboardDetect()}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-accent hover:bg-accent/10 border border-accent/25 transition-colors"
+              title="读取剪贴板并自动识别推荐工具"
+            >
+              <ClipboardPaste className="w-3.5 h-3.5" />
+              <span>剪贴板识别</span>
+            </button>
+            <span className="text-[11px] text-text-muted hidden sm:inline">
+              Tab 切换 · ↑↓ · Enter
+            </span>
+          </div>
         </div>
 
         {/* Result List */}
         <div className="max-h-[54vh] overflow-y-auto p-1.5">
-          {results.length === 0 ? (
+          {allResults.length === 0 ? (
             <div className="py-12 text-center text-xs text-text-muted">
-              未找到匹配「{query}」的工具、速查表或 Linux 命令
+              未找到匹配「{query.slice(0, 60)}」的工具、速查表或 Linux 命令
             </div>
           ) : (
-            results.map((item, idx) => {
-              const active = idx === activeIndex
-              return (
-                <button
-                  key={`${item.kind}-${item.id}`}
-                  type="button"
-                  onMouseEnter={() => setActiveIndex(idx)}
-                  onClick={() => selectItem(item)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors ${
-                    active ? 'bg-bg-raised text-text-primary' : 'text-text-secondary hover:bg-bg-raised/60'
-                  }`}
-                >
-                  <div className="w-7 h-7 rounded-md bg-bg-base border border-border-base flex items-center justify-center flex-shrink-0">
-                    {item.kind === 'tool' && <Wrench className="w-3.5 h-3.5 text-text-secondary" />}
-                    {item.kind === 'reference' && <BookOpen className="w-3.5 h-3.5 text-accent" />}
-                    {item.kind === 'linux' && <Terminal className="w-3.5 h-3.5 text-emerald-400" />}
+            <>
+              {smartItems.length > 0 && (
+                <div className="mb-1.5" data-testid="smart-detect-section">
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium text-accent">
+                    <Sparkles className="w-3 h-3" />
+                    <span>智能识别推荐</span>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`text-sm font-medium truncate ${
-                          item.kind === 'linux' ? 'font-mono' : ''
-                        } ${active ? 'text-text-primary' : 'text-text-primary/90'}`}
+                  {smartItems.map((item, idx) => {
+                    const active = idx === activeIndex
+                    return (
+                      <button
+                        key={`smart-${item.id}`}
+                        type="button"
+                        onMouseEnter={() => setActiveIndex(idx)}
+                        onClick={() => selectItem(item)}
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors ${
+                          active
+                            ? 'bg-accent/12 text-text-primary border border-accent/30'
+                            : 'text-text-secondary hover:bg-bg-raised/60 border border-transparent'
+                        }`}
                       >
-                        {item.title}
-                      </span>
+                        <div className="w-7 h-7 rounded-md bg-accent/15 border border-accent/30 flex items-center justify-center flex-shrink-0">
+                          {item.colorSwatch ? (
+                            <span
+                              className="w-4 h-4 rounded-sm border border-white/20"
+                              style={{ backgroundColor: item.colorSwatch }}
+                            />
+                          ) : (
+                            <Sparkles className="w-3.5 h-3.5 text-accent" />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium truncate text-text-primary">
+                              {item.title}
+                            </span>
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-accent/15 text-accent flex-shrink-0">
+                              {item.badge}
+                            </span>
+                          </div>
+                          <p className="text-xs text-text-muted truncate mt-0.5 font-mono">
+                            {item.subtitle}
+                          </p>
+                        </div>
+                        {active && <ArrowRight className="w-3.5 h-3.5 text-accent flex-shrink-0" />}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+
+              {standardResults.length > 0 && (
+                <div>
+                  {smartItems.length > 0 && (
+                    <div className="px-3 py-1.5 text-[11px] font-medium text-text-muted">
+                      搜索匹配
                     </div>
-                    <p className="text-xs text-text-muted truncate mt-0.5">{item.subtitle}</p>
-                  </div>
-                  <span className="kbd-chip flex-shrink-0">{item.badge}</span>
-                  {active && <ArrowRight className="w-3.5 h-3.5 text-text-muted flex-shrink-0" />}
-                </button>
-              )
-            })
+                  )}
+                  {standardResults.map((item, sIdx) => {
+                    const idx = smartItems.length + sIdx
+                    const active = idx === activeIndex
+                    return (
+                      <button
+                        key={`${item.kind}-${item.id}`}
+                        type="button"
+                        onMouseEnter={() => setActiveIndex(idx)}
+                        onClick={() => selectItem(item)}
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors ${
+                          active
+                            ? 'bg-bg-raised text-text-primary'
+                            : 'text-text-secondary hover:bg-bg-raised/60'
+                        }`}
+                      >
+                        <div className="w-7 h-7 rounded-md bg-bg-base border border-border-base flex items-center justify-center flex-shrink-0">
+                          {item.kind === 'tool' && (
+                            <Wrench className="w-3.5 h-3.5 text-text-secondary" />
+                          )}
+                          {item.kind === 'reference' && (
+                            <BookOpen className="w-3.5 h-3.5 text-accent" />
+                          )}
+                          {item.kind === 'linux' && (
+                            <Terminal className="w-3.5 h-3.5 text-emerald-400" />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`text-sm font-medium truncate ${
+                                item.kind === 'linux' ? 'font-mono' : ''
+                              } ${active ? 'text-text-primary' : 'text-text-primary/90'}`}
+                            >
+                              {item.title}
+                            </span>
+                          </div>
+                          <p className="text-xs text-text-muted truncate mt-0.5">{item.subtitle}</p>
+                        </div>
+                        <span className="kbd-chip flex-shrink-0">{item.badge}</span>
+                        {active && <ArrowRight className="w-3.5 h-3.5 text-text-muted flex-shrink-0" />}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>

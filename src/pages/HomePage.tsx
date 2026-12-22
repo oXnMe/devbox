@@ -13,9 +13,11 @@ import {
   Clock,
   CalendarClock,
   Binary,
+  Sparkles,
 } from 'lucide-react'
 import { TOOLS } from '@/registry'
 import { getItemHref } from '@/lib/crosslinks'
+import { toast } from '@/lib/toast'
 import { useAppStore, type QuickItem, type SearchScope } from '@/store/app'
 
 const SCOPE_TABS: Array<{ id: SearchScope; label: string }> = [
@@ -86,6 +88,20 @@ export function HomePage() {
     openCommandPalette({ scope, query: heroInput })
   }
 
+  const handleSmartClipboard = async () => {
+    try {
+      const text = await navigator.clipboard.readText()
+      if (!text.trim()) {
+        toast.info('剪贴板为空，请先复制 JWT / 时间戳 / JSON / 颜色等文本')
+        return
+      }
+      openCommandPalette({ scope: 'all', query: text })
+    } catch {
+      toast.error('无法读取剪贴板，请直接粘贴到搜索框触发智能识别')
+      openCommandPalette({ scope: 'all', query: '' })
+    }
+  }
+
   return (
     <div className="flex flex-col flex-1 animate-fade-in">
       {/* Focused Hero Search Band */}
@@ -111,10 +127,19 @@ export function HomePage() {
               onFocus={() => {
                 if (heroInput) openCommandPalette({ scope, query: heroInput })
               }}
-              placeholder="搜索工具、速查表或 Linux 命令..."
+              placeholder="搜索工具/速查/命令，或粘贴 JWT、时间戳、JSON 智能识别..."
               aria-label="搜索工具、速查表或 Linux 命令"
               className="flex-1 bg-transparent text-sm text-text-primary placeholder:text-text-muted focus:outline-none"
             />
+            <button
+              type="button"
+              onClick={() => void handleSmartClipboard()}
+              title="读取剪贴板并智能识别对应工具"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-accent hover:bg-accent/10 border border-accent/25 transition-colors flex-shrink-0"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">智能识别</span>
+            </button>
             <button
               type="button"
               onClick={() => openCommandPalette({ scope, query: heroInput })}

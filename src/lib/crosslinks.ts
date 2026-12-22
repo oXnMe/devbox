@@ -73,6 +73,22 @@ const TOOL_LINKS: Record<string, CrossLink[]> = {
   ],
   'ssl-checker': [{ kind: 'linux', id: 'openssl', label: 'openssl 手册' }],
   'x509-parser': [{ kind: 'linux', id: 'openssl', label: 'openssl 手册' }],
+  'gzip-compress': [
+    { kind: 'linux', id: 'gzip', label: 'gzip 命令手册' },
+    { kind: 'linux', id: 'gunzip', label: 'gunzip 命令手册' },
+  ],
+  'list-comparer': [
+    { kind: 'linux', id: 'comm', label: 'comm 命令手册' },
+    { kind: 'linux', id: 'diff', label: 'diff 命令手册' },
+  ],
+  'html-to-jsx': [
+    { kind: 'reference', id: 'react', label: 'React 速查表' },
+    { kind: 'reference', id: 'html', label: 'HTML 速查表' },
+  ],
+  'html-formatter': [{ kind: 'reference', id: 'html', label: 'HTML 速查表' }],
+  'string-inspector': [{ kind: 'linux', id: 'dos2unix', label: 'dos2unix 命令手册' }],
+  'protobuf-hex': [{ kind: 'linux', id: 'hexdump', label: 'hexdump 命令手册' }],
+  'xpath-tester': [{ kind: 'reference', id: 'xpath', label: 'XPath 速查表' }],
 }
 
 const REFERENCE_LINKS: Record<string, CrossLink[]> = {
@@ -97,6 +113,12 @@ const REFERENCE_LINKS: Record<string, CrossLink[]> = {
   postgres: [{ kind: 'tool', id: 'sql-formatter', label: 'SQL 格式化工具' }],
   bash: [{ kind: 'linux', id: 'grep', label: 'Linux 命令手册' }],
   'http-status-code': [{ kind: 'tool', id: 'http-status', label: 'HTTP 状态码查询' }],
+  html: [
+    { kind: 'tool', id: 'html-formatter', label: 'HTML 格式化与压缩' },
+    { kind: 'tool', id: 'html-to-jsx', label: 'HTML / SVG 转 JSX' },
+  ],
+  react: [{ kind: 'tool', id: 'html-to-jsx', label: 'HTML / SVG 转 JSX' }],
+  xpath: [{ kind: 'tool', id: 'xpath-tester', label: 'XPath 实时查询工具' }],
 }
 
 const LINUX_LINKS: Record<string, CrossLink[]> = {
@@ -129,6 +151,11 @@ const LINUX_LINKS: Record<string, CrossLink[]> = {
   sha256sum: [{ kind: 'tool', id: 'hash-calculator', label: 'Hash 哈希计算器' }],
   md5sum: [{ kind: 'tool', id: 'hash-calculator', label: 'Hash 哈希计算器' }],
   tar: [{ kind: 'reference', id: 'tar', label: 'tar 速查表' }],
+  gzip: [{ kind: 'tool', id: 'gzip-compress', label: 'GZIP / Deflate 压缩解压' }],
+  gunzip: [{ kind: 'tool', id: 'gzip-compress', label: 'GZIP / Deflate 压缩解压' }],
+  dos2unix: [{ kind: 'tool', id: 'string-inspector', label: '字符串深度检测' }],
+  hexdump: [{ kind: 'tool', id: 'protobuf-hex', label: 'Protobuf 解码 & Hex 查看' }],
+  comm: [{ kind: 'tool', id: 'list-comparer', label: '列表集合对比' }],
 }
 
 export function getCrossLinks(kind: ItemKind, id: string): CrossLink[] {

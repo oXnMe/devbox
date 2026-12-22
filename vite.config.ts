@@ -12,7 +12,7 @@ export default defineConfig({
       manifest: {
         name: 'DevBox — 开发者工作台',
         short_name: 'DevBox',
-        description: '统一开发者工作台：179 个在线工具 · 212 篇开发速查 · 624 个 Linux 命令',
+        description: '统一开发者工作台：188 个在线工具 · 212 篇开发速查 · 624 个 Linux 命令',
         theme_color: '#09090B',
         background_color: '#09090B',
         display: 'standalone',

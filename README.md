@@ -1,15 +1,15 @@
 # DevBox
 
-统一开发者工作台：集成 **179 个在线开发工具**、**212 篇开发速查表** 与 **624 个 Linux 命令手册**，采用克制现代工具风（Linear / Raycast / Vercel）重新设计 UI 与交互，支持系统/浅色/深色主题与 `⌘K` 全局跨库检索，部署在单一 Cloudflare Workers（`[assets]` + Hono API + KV + Workers AI）。
+统一开发者工作台：集成 **188 个在线开发工具**、**212 篇开发速查表** 与 **624 个 Linux 命令手册**，采用克制现代工具风（Linear / Raycast / Vercel）重新设计 UI 与交互，支持系统/浅色/深色主题、`⌘K` 全局跨库检索与剪贴板/粘贴内容智能识别，部署在单一 Cloudflare Workers（`[assets]` + Hono API + KV + Workers AI）。
 
 ## 核心特性
 
 - **三大模块合一**：
-  - **在线工具（179）**：格式化、编解码、加密安全、正则、文本处理、颜色设计、网络 HTTP、时间日期、图片媒体、生成器、DevOps、AI 增强，绝大多数纯浏览器本地处理。
+  - **在线工具（188）**：格式化、编解码、加密安全、正则、文本处理、颜色设计、网络 HTTP、时间日期、图片媒体、生成器、DevOps、AI 增强（涵盖 GZIP/Deflate 压缩解压、Protobuf Raw 解码 & Hex Dump、Base32/58/85、Query String ↔ JSON、HTML/SVG 转 JSX、HTML 格式化、XPath 实时查询、列表集合对比、字符串隐藏字符与 Unicode 深度检测等），绝大多数纯浏览器本地处理。
   - **开发速查表（212）**：多栏 Bento 速查卡片网格、代码块语法高亮与一键复制、右侧粘性目录导航。
   - **Linux 命令手册（624）**：中英双语实时检索、字母索引、语法签名一键复制与参数/实例分节排版。
 - **统一工作流**：
-  - 全局 `⌘K` / `Ctrl+K` 命令面板一次检索全部 **1,015** 条资源（支持 `Tab` 快速切换范围）。
+  - 全局 `⌘K` / `Ctrl+K` 命令面板一次检索全部 **1,024** 条资源（支持 `Tab` 快速切换范围），并内置 **智能识别（Smart Detection）**：粘贴或一键读取剪贴板中的 JWT、时间戳、JSON、颜色、MAC/IP/CIDR、Cron、cURL、GZIP Base64、零宽字符等，即时预览并直达对应工具。
   - 跨模块双向关联（如 Docker Compose 工具 ↔ Docker 速查表、Chmod 计算器 ↔ `chmod` 命令手册、正则测试 ↔ 正则速查表）。
   - 跨模块置顶收藏与最近访问记录。
 - **构建期静态分片（Cloudflare Workers Free 友好）**：
